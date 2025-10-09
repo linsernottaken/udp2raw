@@ -25,7 +25,7 @@ func main() {
 		Int("buffer_size", cfg.BufferSize).
 		Msg("Configuration loaded")
 
-	cv := converter.NewConverter()
+	cv := converter.NewConverter(cfg.Password)
 	log.Debug().Msg("Converter initialized")
 
 	udpRead := make(chan udp.UDPPacket, cfg.BufferSize)

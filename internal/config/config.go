@@ -22,6 +22,7 @@ type Config struct {
 	BufferSize    int    `toml:"buffer_size"` // pipe buffer sizes
 	LogLevel      string `toml:"log_level"`   // "debug", "info", "warn", "error"
 	LogFile       string `toml:"log_file"`    // Path to log file, empty for console only
+	Password      string `toml:"password"`
 }
 
 // Validate checks if the config is valid
@@ -55,7 +56,11 @@ func (c *Config) Validate() error {
 	}
 
 	if _, ok := utils.LogLevels[c.LogLevel]; !ok {
-		return fmt.Errorf("invalid log level: %s", c.LogFile)
+		return fmt.Errorf("invalid log level: %s", c.LogLevel)
+	}
+
+	if c.Password == "" {
+		return fmt.Errorf("invalid password: %s", c.Password)
 	}
 
 	return nil

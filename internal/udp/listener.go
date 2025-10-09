@@ -68,11 +68,10 @@ func (l *Listener) Listen() {
 
 func (l *Listener) Send() {
 	for packet := range l.Write {
-		n, err := l.Conn.WriteToUDP(packet.Data, packet.Addr)
+		_, err := l.Conn.WriteToUDP(packet.Data, packet.Addr)
 		if err != nil {
 			log.Error().Err(err).Str("addr", packet.Addr.String()).Int("bytes", len(packet.Data)).Msg("Failed to send UDP packet")
 			continue
 		}
-		log.Info().Str("addr", packet.Addr.String()).Int("bytes", n).Msg("Sent UDP packet")
 	}
 }

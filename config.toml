@@ -6,3 +6,4 @@ packet_size = 1024
 buffer_size = 1024
 log_level = "warn"
 log_file = "udp2raw.log"
+password= "ircf"

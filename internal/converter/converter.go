@@ -4,6 +4,7 @@ import (
 	"net"
 	"os"
 
+	crypto2 "udp2raw/internal/crypto"
 	icmp2 "udp2raw/internal/icmp"
 	"udp2raw/internal/udp"
 
@@ -13,30 +14,34 @@ import (
 )
 
 type Converter struct {
-	sm SessionManager
+	sm  SessionManager
+	key crypto2.Key
 }
 
-func NewConverter() *Converter {
+func NewConverter(password string) *Converter {
 	return &Converter{
-		sm: *NewSessionManager(),
+		sm:  *NewSessionManager(),
+		key: crypto2.NewKey(password, ""),
 	}
 }
 
 func (c *Converter) UDP2ICMP(udpPacket udp.UDPPacket) icmp2.ICMPPacket {
 	data, ip, port := c.FromUDP(udpPacket)
+	encData, _ := c.key.Encrypt(data)
 	sID := c.sm.GetOrCreate(ip, port).ID
-	icmpPacket := c.ToICMP(data, sID)
+	icmpPacket := c.ToICMP(encData, sID)
 	log.Debug().Str("src_addr", ip).Int("src_port", port).Int("session_id", sID).Int("bytes", len(data)).Msg("Converted UDP to ICMP")
 	return icmpPacket
 }
 
 func (c *Converter) ICMP2UDP(icmpPacket icmp2.ICMPPacket) (udp.UDPPacket, error) {
-	data, sID := c.FromICMP(icmpPacket)
+	encData, sID := c.FromICMP(icmpPacket)
 	session, err := c.sm.Get(sID)
 	if err != nil {
 		log.Error().Err(err).Int("session_id", sID).Msg("Failed to get session for ICMP packet")
 		return udp.UDPPacket{}, err
 	}
+	data, _ := c.key.Decrypt(encData)
 	udpPacket := c.ToUDP(data, session.IP, session.Port)
 	log.Debug().Int("session_id", sID).Str("dst_addr", session.IP).Int("dst_port", session.Port).Int("bytes", len(data)).Msg("Converted ICMP to UDP")
 	return udpPacket, nil
@@ -93,6 +98,7 @@ func ExtractICMPPayload(data []byte) []byte {
 		log.Error().Err(err).Msg("Failed to parse ICMP message")
 		return nil
 	}
+
 	body, ok := msg.Body.(*icmp.Echo)
 	if !ok {
 		log.Error().Msg("Unexpected ICMP body type")
