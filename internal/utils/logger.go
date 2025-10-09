@@ -3,7 +3,6 @@ package utils
 import (
 	"fmt"
 	"os"
-	"time"
 
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
@@ -15,9 +14,17 @@ type LoggerConfig struct {
 	FilePath string // Path to log file, empty for console only
 }
 
-// SetupLogger initializes the zerolog logger with the given configuration
+var LogLevels = map[string]zerolog.Level{
+	"debug":    zerolog.DebugLevel,
+	"info":     zerolog.InfoLevel,
+	"warn":     zerolog.WarnLevel,
+	"error":    zerolog.ErrorLevel,
+	"fatal":    zerolog.FatalLevel,
+	"panic":    zerolog.PanicLevel,
+	"disabled": zerolog.Disabled,
+}
+
 func SetupLogger(cfg LoggerConfig) error {
-	// Set log level
 	var level zerolog.Level
 	switch cfg.Level {
 	case "debug":
@@ -28,26 +35,16 @@ func SetupLogger(cfg LoggerConfig) error {
 		level = zerolog.WarnLevel
 	case "error":
 		level = zerolog.ErrorLevel
-	default:
-		return fmt.Errorf("invalid log level: %s", cfg.Level)
 	}
+
 	zerolog.SetGlobalLevel(level)
 
-	// Configure output
-	if cfg.FilePath != "" {
-		file, err := os.OpenFile(cfg.FilePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
-		if err != nil {
-			return fmt.Errorf("failed to open log file %s: %w", cfg.FilePath, err)
-		}
-		// Multi-writer for console and file
-		multi := zerolog.MultiLevelWriter(
-			zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339},
-			file,
-		)
-		log.Logger = zerolog.New(multi).With().Timestamp().Logger()
-	} else {
-		log.Logger = zerolog.New(zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339}).With().Timestamp().Logger()
+	file, err := os.OpenFile(cfg.FilePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	if err != nil {
+		return fmt.Errorf("failed to open log file %s: %w", cfg.FilePath, err)
 	}
+
+	log.Logger = zerolog.New(file).With().Timestamp().Logger()
 
 	log.Info().Str("level", cfg.Level).Str("file", cfg.FilePath).Msg("Logger initialized")
 	return nil

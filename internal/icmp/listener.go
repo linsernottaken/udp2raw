@@ -53,7 +53,6 @@ func (l *Listener) Listen() {
 
 		ipAddr, ok := addr.(*net.IPAddr)
 		if !ok || !l.DstIP.Equal(ipAddr.IP) {
-			log.Warn().Str("addr", addr.String()).Str("expected_ip", l.DstIP.String()).Msg("Dropped ICMP packet from invalid source")
 			continue
 		}
 

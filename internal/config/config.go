@@ -50,6 +50,14 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("invalid udp listen port: %s", port)
 	}
 
+	if c.LogFile == "" {
+		return fmt.Errorf("invalid log file name: %s", c.LogFile)
+	}
+
+	if _, ok := utils.LogLevels[c.LogLevel]; !ok {
+		return fmt.Errorf("invalid log level: %s", c.LogFile)
+	}
+
 	return nil
 }
 
@@ -62,7 +70,7 @@ func LoadFromFile(filename string) (*Config, error) {
 	if err := cnf.Validate(); err != nil {
 		return nil, err
 	}
-	// Initialize logger
+
 	if err := utils.SetupLogger(utils.LoggerConfig{Level: cnf.LogLevel, FilePath: cnf.LogFile}); err != nil {
 		return nil, fmt.Errorf("failed to setup logger: %w", err)
 	}
