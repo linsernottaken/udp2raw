@@ -131,14 +131,3 @@ loop1:
 	}
 
 }
-
-// func main() {
-// 	for i := range 10 {
-// 		a := i
-// 		go func() {
-// 			time.Sleep(1 * time.Second)
-// 			fmt.Println(a)
-// 		}()
-// 	}
-// 	time.Sleep(5 * time.Second)
-// }
